@@ -6,6 +6,13 @@ export async function onRequest({request,env,params}){
   const pw=request.headers.get('x-app-password')||'',mode=request.headers.get('x-mode')||'';
   const db=env.DB;let role=null,me={name:'',cls:''};
   if(!db)return J({error:'ยังไม่ได้ผูกฐานข้อมูล D1 (ตัวแปร DB) ในโปรเจกต์ Cloudflare Pages'},500);
+  // หน้าคะแนนสำหรับนักเรียน (scores.html): ไม่ต้องเข้าสู่ระบบ ส่งเฉพาะ ชื่อ ชั้น เลขประจำตัว และคะแนนรวม
+  if((params.path||[])[0]==='pub'&&request.method==='GET'){
+    const [c,s]=await db.batch([db.prepare("SELECT value FROM cfg WHERE key='main'"),db.prepare("SELECT s.code,s.name,s.cls,COALESCE(SUM(CASE WHEN r.ty='c' THEN -r.pts WHEN r.ty='a' THEN r.pts ELSE 0 END),0) AS d FROM students s LEFT JOIN records r ON r.sid=s.id GROUP BY s.id ORDER BY s.cls,s.code")]);
+    const cf=c.results[0]?JSON.parse(c.results[0].value):{};
+    if(cf.pub==='off')return J({off:1,school:cf.school||''});
+    return J({school:cf.school||'',term:cf.term||'',st:s.results.map(x=>({code:x.code||'',name:x.name,cls:x.cls||'',s:Math.max(0,100+(+x.d||0))}))});
+  }
   // ผู้ดูแล: ต้องใส่ ADMIN_PASSWORD · ครู: เข้าได้โดยไม่ต้องใช้รหัส (ดูข้อมูลและเพิ่มบันทึกได้อย่างเดียว)
   if(mode==='admin'){if(env.ADMIN_PASSWORD&&pw===env.ADMIN_PASSWORD)role='admin'}
   else role='teacher';

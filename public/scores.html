@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>คะแนนความประพฤตินักเรียน</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ios.css">
+<style>
+/* หน้าคะแนนสำหรับนักเรียน: ดูได้โดยไม่ต้องเข้าสู่ระบบ · เปิดด้วย scores.html หรือ scores.html?c=ป.6/1 (เปิดที่ห้องนั้นเลย) */
+.pw{max-width:680px;margin:0 auto;padding:18px 16px 30px}
+.ph{display:flex;gap:12px;align-items:center;margin:6px 0 16px}.ph img{width:58px;height:58px;object-fit:contain}
+.ph h1{font-size:26px;margin:0}.ph .sub{margin:0}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:.5px solid var(--sep)}
+.li:last-child{border-bottom:0}.li small{display:block;color:var(--mu);font-size:13px}
+.li .sc{text-align:right;white-space:nowrap}.li .sc b{font-size:24px;color:var(--pri);line-height:1}.li .sc small{display:inline;margin-left:4px}
+.none{text-align:center;color:var(--mu);padding:20px}
+.note{font-size:13px;color:var(--mu);text-align:center;margin:4px 0 0}
+</style>
+</head><body>
+<div class="pw" id="m"><p class="none">กำลังโหลด…</p></div>
+<footer class="credit" style="margin:0;text-align:center">พัฒนาโดย ครูเฉลิมพล จันทร์แดง · โรงเรียนบ้านไร่</footer>
+<script src="js/util.js"></script>
+<script>
+let S=[],C=new URLSearchParams(location.search).get('c')||'';
+const clsSort=(a,b)=>String(a).localeCompare(String(b),'th',{numeric:true});
+// โหมดทดสอบ (เปิดไฟล์ในเครื่อง): คำนวณจากข้อมูลในเบราว์เซอร์แบบเดียวกับระบบหลัก
+function local(){try{const x=JSON.parse(localStorage.getItem('brsc'));if(!x)return null;return{school:(x.cfg||{}).school,term:(x.cfg||{}).term,off:(x.cfg||{}).pub=='off',
+  st:x.st.map(s=>{let c=0,a=0;(x.rc||[]).forEach(r=>{if(r.sid==s.id)r.ty=='c'?c+=+r.pts:a+=+r.pts});return{code:s.code||'',name:s.name,cls:s.cls||'',s:Math.max(0,100-c+a)}})}}catch(e){return null}}
+async function boot(){let j=null;
+  if(location.protocol=='file:')j=local();else try{const r=await fetch('/api/pub',{cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}
+  const hd=`<div class="ph"><img src="assets/logo.png" alt=""><div><h1>คะแนนความประพฤติ</h1><p class="sub">${esc(j&&j.school||'โรงเรียนบ้านไร่')}${j&&j.term?' · ภาคเรียนที่ '+esc(j.term):''}</p></div></div>`;
+  if(!j)return $('#m').innerHTML=hd+`<div class="card none">โหลดข้อมูลไม่สำเร็จ<br><button class="btn" style="margin-top:12px" onclick="boot()">ลองใหม่</button></div>`;
+  if(j.off)return $('#m').innerHTML=hd+`<div class="card none">ขณะนี้ปิดการแสดงคะแนนชั่วคราว</div>`;
+  S=j.st||[];const cl=[...new Set(S.map(s=>s.cls))].sort(clsSort);if(!cl.includes(C))C='';
+  $('#m').innerHTML=hd+`<input type="search" class="srch" id="q" placeholder="ค้นหาชื่อ หรือเลขประจำตัว" oninput="draw()"><div class="card"><div class="row"><label>ชั้น<select id="c" onchange="C=this.value;history.replaceState(0,'',C?'?c='+encodeURIComponent(C):location.pathname);draw()"><option value="">ทุกชั้น</option>${cl.map(c=>`<option${c==C?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div><p class="note">คะแนนเริ่มต้น 100 · สอบถามรายละเอียดได้ที่ครูประจำชั้น</p></div><div id="l"></div>`;draw()}
+function draw(){const q=($('#q').value||'').trim().toLowerCase(),g={};
+  S.filter(s=>(!C||s.cls==C)&&(!q||(s.code+' '+s.name).toLowerCase().includes(q))).forEach(s=>(g[s.cls]=g[s.cls]||[]).push(s));
+  $('#l').innerHTML=Object.keys(g).sort(clsSort).map(c=>`<div class="card"><h3>${esc(c)} · ${g[c].length} คน</h3>${g[c].map(s=>`<div class="li"><div>${esc(s.name)}${s.code?`<small>เลขประจำตัว ${esc(s.code)}</small>`:''}</div><div class="sc"><b>${s.s}</b><small>คะแนน</small></div></div>`).join('')}</div>`).join('')||`<div class="card none">${S.length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีรายชื่อนักเรียน'}</div>`}
+boot();
+</script></body></html>
