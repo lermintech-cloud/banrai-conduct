@@ -100,3 +100,13 @@ input.srch::placeholder{color:var(--mu)}
 details summary{cursor:pointer;color:var(--pri);padding:6px 0}
 .lg .card{padding:24px}
 @media(max-width:900px){.main{padding:12px 16px 40px}h1{font-size:28px}}
+
+/* เลือกนักเรียนหลายคน: ป้ายชื่อใต้แถว + วงกลมติ๊กแบบ iOS ใน Bottom Sheet */
+.fm .pk.w{flex-direction:row;align-items:center;flex-wrap:wrap;padding:8px 16px;position:relative}
+.fm .pk::after{content:"";position:absolute;left:16px;right:0;bottom:0;border-bottom:.5px solid var(--sep)}
+.pks .sh-h button:first-child{font-weight:400}
+.pks .sh-l h4{display:flex;justify-content:space-between;align-items:center;margin-right:4px}
+.pkc{border:0;background:none;color:var(--pri);font:inherit;font-size:13px;text-transform:none;cursor:pointer;padding:2px 0}
+.pks .sh-l .grp button[data-v]{justify-content:flex-start}
+.pks .sh-l .grp button[data-v]::before{content:"";order:-1;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #C4C4C7;margin-right:12px;box-sizing:border-box}
+.pks .sh-l .grp button[data-v].on::before{content:"✓";background:var(--pri);border-color:var(--pri);color:#fff;font-size:13px;display:grid;place-items:center}

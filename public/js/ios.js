@@ -1,7 +1,7 @@
 // ชิ้นส่วน iOS: Segmented Control และ Bottom Sheet (ต่อเข้ากับ <select> เดิม โค้ดเดิมจึงทำงานเหมือนเดิม)
 // SEG = select ที่จะแสดงเป็น Segmented Control · SHEET = select ที่จะเปิดเป็น Bottom Sheet พร้อมช่องค้นหา
 // select อื่น ๆ ใช้ตัวเลือกของเครื่อง (บน iPhone จะเป็น Wheel Picker ให้อัตโนมัติ)
-const SEG=['ht','rkn','re'],SHEET={fs:'เลือกนักเรียน',rs:'เลือกนักเรียน',fi:'เลือกรายการ'};
+const SEG=['ht','rkn','re'],SHEET={rs:'เลือกนักเรียน',fi:'เลือกรายการ'};
 const fire=s=>s.dispatchEvent(new Event('change',{bubbles:true}));
 function iosUp(){
   SEG.forEach(id=>{const s=document.getElementById(id);if(!s)return;let g=s.previousElementSibling;
