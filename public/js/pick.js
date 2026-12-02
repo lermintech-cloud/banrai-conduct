@@ -34,7 +34,7 @@ async function sub(t){const ids=[...PK].filter(id=>D.st.some(s=>s.id==id)),p=+$(
   const v=$('#fi').value.split(':'),c=t=='c',it=c?R[v[0]].it[v[1]]:ADD[v[1]];
   if(ids.length>1&&!confirm(`${c?'ตัด':'เพิ่ม'}คะแนน “${it[0]}” คนละ ${p} คะแนน\nให้นักเรียน ${ids.length} คน ใช่หรือไม่?`))return;
   const d=$('#fd').value||today(),note=$('#fn').value,by=$('#fb').value,b4=ids.map(id=>sc(id).s),btn=$('#fsub');
-  const L=ids.map(sid=>({id:uid(),sid,d,ty:t,lv:c?+v[0]:-1,item:it[0],pts:p,note,by}));
+  const L=ids.map(sid=>({id:uid(),sid,d,ty:t,lv:c?+v[0]:-1,item:it[0],pts:p,note,by,created:nowUTC()}));
   btn.disabled=true;btn.textContent='กำลังบันทึก…';D.rc.push(...L);
   if(!await call('POST','rc',L)){const x=new Set(L.map(r=>r.id));D.rc=D.rc.filter(r=>!x.has(r.id));btn.disabled=false;return pkDraw()}
   const res=ids.map((id,i)=>({id,b:b4[i],a:sc(id).s}));LAST={t,item:it[0],p,res};PK.clear();

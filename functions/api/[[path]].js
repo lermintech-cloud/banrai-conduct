@@ -23,12 +23,16 @@ export async function onRequest({request,env,params}){
   const insS=x=>db.prepare('INSERT OR REPLACE INTO students(id,code,name,cls,sex) VALUES(?,?,?,?,?)').bind(S(x.id),S(x.code),S(x.name),S(x.cls),S(x.sex));
   const insT=x=>db.prepare('INSERT INTO teachers(id,name,cls,pin) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,cls=excluded.cls,pin=excluded.pin').bind(S(x.id),S(x.name),S(x.cls),S(x.pin));
   if(a==='all'&&m==='GET'){
-    const q=[db.prepare("SELECT value FROM cfg WHERE key='main'"),db.prepare('SELECT id,code,name,cls,sex FROM students ORDER BY cls,code'),db.prepare('SELECT id,sid,d,ty,lv,item,pts,note,who AS "by" FROM records')];
+    const q=[db.prepare("SELECT value FROM cfg WHERE key='main'"),db.prepare('SELECT id,code,name,cls,sex FROM students ORDER BY cls,code'),db.prepare('SELECT id,sid,d,ty,lv,item,pts,note,who AS "by",created FROM records')];
     if(adm)q.push(db.prepare('SELECT id,name,cls,pin FROM teachers ORDER BY cls,name'));
     const [c,s,r,t]=await db.batch(q);
     return J({role,me,cfg:c.results[0]?JSON.parse(c.results[0].value):null,st:s.results,rc:r.results,tc:t?t.results:[]});
   }
   if(a==='rc'&&m==='POST'){const L=await request.json();for(const g of ch(L,50))await db.batch(g.map(x=>insR(x,adm)));return J({ok:1})}
+  // แก้ไขบันทึก (กรอกผิด): ผู้ดูแลแก้ได้ทุกรายการ · ครูแก้ได้เฉพาะรายการที่บันทึกภายใน 24 ชั่วโมง
+  if(a==='rc'&&m==='PUT'&&b){const x=await request.json();
+    const r=await db.prepare(`UPDATE records SET d=?,lv=?,item=?,pts=?,note=? WHERE id=?${adm?'':" AND created>=datetime('now','-1 day')"}`).bind(S(x.d),+x.lv||0,S(x.item),Math.min(100,Math.max(1,+x.pts||0)),S(x.note),S(b)).run();
+    return r.meta&&r.meta.changes?J({ok:1}):J({error:'แก้ไขได้เฉพาะรายการที่บันทึกภายใน 24 ชั่วโมง'},403)}
   if(!adm)return J({error:'forbidden'},403);
   if(a==='rc'&&m==='DELETE'){await db.prepare('DELETE FROM records WHERE id=?').bind(b).run();return J({ok:1})}
   if(a==='st'&&m==='POST'){const L=await request.json();for(const g of ch(L,50))await db.batch(g.map(insS));return J({ok:1})}

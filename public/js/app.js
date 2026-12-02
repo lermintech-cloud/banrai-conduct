@@ -24,12 +24,12 @@ const sOpts=c=>D.st.filter(s=>!c||s.cls==c).map(s=>`<option value="${s.id}">${es
 function rec(t){const c=t=='c';if(rec.t!==t){PK.clear();LAST=null;rec.t=t}M(head(c?'บันทึกตัดคะแนนความประพฤติ':'บันทึกเพิ่มคะแนนความประพฤติ',c?'เกณฑ์ตามระเบียบ: ขั้นเบา 5 · ปานกลาง 10-20 · ร้ายแรง 25-40 · ร้ายแรงมาก 50-100 (ปรับคะแนนได้) · เลือกนักเรียนได้หลายคนพร้อมกัน':'เกณฑ์การเพิ่มคะแนนตามระเบียบ — คะแนนเริ่มต้น 100 และสะสมเกิน 100 ได้ (ใช้ลบล้างคะแนนที่ถูกตัดได้) · เลือกนักเรียนได้หลายคนพร้อมกัน')+`<div class="card"><div class="fm">
 <label>กรองตามชั้น<select id="fc"><option value="">ทุกชั้น</option>${clsList().map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>
 ${pkUI()}
-<label>วันที่<input type="date" id="fd" value="${today()}"></label>
+<label>วันที่<input type="date" id="fd" required value="${today()}"></label>
 <label>รายการ<select id="fi" onchange="fp()">${c?R.map((r,i)=>`<optgroup label="${r.n} (ตัด ${r.t})">${r.it.map((x,j)=>`<option value="${i}:${j}">${x[0]}</option>`).join('')}</optgroup>`).join(''):ADD.map((x,j)=>`<option value="0:${j}">${x[0]}</option>`).join('')}</select></label>
-<label>คะแนนที่${c?'ตัด':'เพิ่ม'}<input type="number" id="fp" min="1" max="100"></label>
+<label>คะแนนที่${c?'ตัด':'เพิ่ม'}<input type="number" id="fp" min="1" max="100" data-stp="5" inputmode="numeric"></label>
 <label>ผู้บันทึก<input id="fb" placeholder="ชื่อครู" value="${esc(ME.name)}" ${ME.name?'readonly':''}></label>
 <label class="w">รายละเอียด/หลักฐานประกอบ<textarea id="fn" rows="2" placeholder="ระบุเหตุการณ์ หรือหลักฐานที่แนบ (ต้องมีหลักฐานทุกครั้ง)"></textarea></label></div><p><button class="btn" id="fsub" onclick="sub('${t}')">บันทึก</button></p></div>${pkRes(t)}
-<div class="card"><h3>บันทึกล่าสุด</h3><div class="wrap"><table class="tb"><tr><th>วันที่</th><th>นักเรียน</th><th>รายการ</th><th>คะแนน</th><th></th></tr>${D.rc.filter(r=>r.ty==t).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,10).map(r=>`<tr><td>${fmt(r.d)}</td><td>${esc(sd(r.sid).name)}</td><td>${esc(r.item)}</td><td>${r.pts}</td><td>${ROLE=='admin'?`<button class="btn ghost" onclick="delR('${r.id}')">ลบ</button>`:''}</td></tr>`).join('')}</table></div></div>`);if(ME.cls&&clsList().includes(ME.cls))$('#fc').value=ME.cls;pkDraw();fp()}
+<div class="card"><h3>บันทึกล่าสุด</h3><div class="wrap"><table class="tb"><tr><th>วันที่</th><th>นักเรียน</th><th>รายการ</th><th>คะแนน</th><th></th></tr>${D.rc.filter(r=>r.ty==t).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,10).map(r=>`<tr><td>${fmt(r.d)}</td><td>${esc(sd(r.sid).name)}</td><td>${esc(r.item)}</td><td>${r.pts}</td><td style="white-space:nowrap">${edBtn(r)}${ROLE=='admin'?` <button class="btn ghost" onclick="delR('${r.id}')">ลบ</button>`:''}</td></tr>`).join('')}</table></div></div>`);if(ME.cls&&clsList().includes(ME.cls))$('#fc').value=ME.cls;pkDraw();fp()}
 function fp(){const v=$('#fi').value.split(':'),t=V=='cut'?R[v[0]].it[v[1]]:ADD[v[1]];$('#fp').value=t[1]}
 // sub(t) ย้ายไปอยู่ที่ pick.js (บันทึกได้ทีละหลายคน)
 function delR(id){if(confirm('ลบรายการนี้?')){D.rc=D.rc.filter(r=>r.id!=id);call('DELETE','rc/'+id);go(V,1)}}

@@ -21,7 +21,7 @@ function rep(sid){M(head('รายงาน','เอกสารตามรู
 <label class="f-m f-p">รายการความผิดที่ระบุ<select id="rr" multiple size="3" onchange="gen()"></select></label>
 <label class="f-m f-p">เลขที่หนังสือ<input id="rn" value="${esc(D.cfg.pre)}" oninput="gen()"></label>
 <label>ตราสัญลักษณ์<select id="re" onchange="setEmb(this.value)"><option value="g">ตราครุฑ</option><option value="s">ตราโรงเรียน</option></select></label>
-<label>ลงวันที่<input type="date" id="rd" value="${today()}" onchange="gen()"></label>
+<label>ลงวันที่<input type="date" id="rd" required value="${today()}" onchange="gen()"></label>
 <label style="flex:0;min-width:120px"><span><input type="checkbox" id="th" checked onchange="gen()" style="width:auto"> เลขไทย</span></label></div>
 <p style="margin-top:12px"><button class="btn gold" onclick="prt()">🖨️ พิมพ์</button> <button class="btn" onclick="pdf()">📄 PDF (ดูตัวอย่าง/ดาวน์โหลด)</button><br><small style="color:var(--mu)">ปุ่มพิมพ์: เลือก A4 และไม่ต้องติ๊ก “ส่วนหัวและส่วนท้าย” · ปุ่ม PDF: สร้างไฟล์ให้ดูตัวอย่างก่อน (ใช้บนมือถือได้) แล้วกดดาวน์โหลด</small></p></div><div class="sheetwrap"><div class="paper" id="pp"></div></div>`);
 $('#re').value=EMB;if(typeof sid=='string')$('#rs').value=sid;$('#rr').innerHTML=recOpts($('#rs').value);ru()}
